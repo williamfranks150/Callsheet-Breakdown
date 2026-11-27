@@ -22,11 +22,18 @@ jobs:
         with:
           node-version: '22'
       - run: npm test
+      - name: Install pinned PDF parser for beta
+        run: npm install --no-save --package-lock=false --ignore-scripts pdfjs-dist@4.10.38
+      - name: Test beta planner and PDF extraction
+        run: node scripts/beta-test.mjs
       - name: Stage public files only
         run: |
           mkdir -p public-release
           cp index.html manifest.webmanifest app-icon.svg apple-touch-icon.png icon-192.png icon-512.png public-release/
           cp -R app public-release/app
+          mkdir -p public-release/app/beta/vendor
+          cp node_modules/pdfjs-dist/build/pdf.mjs node_modules/pdfjs-dist/build/pdf.worker.mjs public-release/app/beta/vendor/
+          cp -R node_modules/pdfjs-dist/cmaps node_modules/pdfjs-dist/standard_fonts public-release/app/beta/vendor/
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
